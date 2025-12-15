@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { AlertCircle, Play, Square, TrendingUp, TrendingDown, Activity, DollarSign } from "lucide-react"
+import { useDerivAuth } from "@/hooks/use-deriv-auth"
 import { DerivAPIClient } from "@/lib/deriv-api"
 import { extractLastDigit } from "@/lib/deriv-markets"
 
@@ -52,18 +53,14 @@ interface TradeResult {
   timestamp: number
 }
 
-interface AutoTraderTabProps {
-  apiToken?: string
-  isAuthenticated: boolean
-}
+export function AutoTraderTab() {
+  const { token, isLoggedIn, balance: authBalance, accountType, connectionStatus } = useDerivAuth()
 
-export function AutoTraderTab({ apiToken, isAuthenticated }: AutoTraderTabProps) {
   const [markets, setMarkets] = useState<Map<string, MarketData>>(new Map())
   const [selectedMarkets, setSelectedMarkets] = useState<string[]>([])
   const [botConfigs, setBotConfigs] = useState<Map<string, BotConfig>>(new Map())
   const [isRunning, setIsRunning] = useState(false)
   const [trades, setTrades] = useState<TradeResult[]>([])
-  const [balance, setBalance] = useState<number>(0)
   const [currency, setCurrency] = useState<string>("USD")
   const [totalProfit, setTotalProfit] = useState<number>(0)
   const [winRate, setWinRate] = useState<number>(0)
@@ -77,16 +74,15 @@ export function AutoTraderTab({ apiToken, isAuthenticated }: AutoTraderTabProps)
   const dailyLoss = useRef<number>(0)
 
   useEffect(() => {
-    if (!isAuthenticated || !apiToken) return
+    if (!isLoggedIn || !token) return
 
     const initializeAPI = async () => {
       try {
         const api = new DerivAPIClient({ appId: "106629" })
         await api.connect()
-        await api.authorize(apiToken)
+        await api.authorize(token)
 
         const balanceData = await api.getBalance()
-        setBalance(balanceData.balance)
         setCurrency(balanceData.currency)
 
         const symbols = await api.getActiveSymbols()
@@ -130,7 +126,7 @@ export function AutoTraderTab({ apiToken, isAuthenticated }: AutoTraderTabProps)
         apiRef.current.disconnect()
       }
     }
-  }, [apiToken, isAuthenticated])
+  }, [token, isLoggedIn])
 
   const subscribeToMarket = async (symbol: string) => {
     if (!apiRef.current || tickSubscriptions.current.has(symbol)) return
@@ -387,18 +383,20 @@ export function AutoTraderTab({ apiToken, isAuthenticated }: AutoTraderTabProps)
     console.log("[v0] AutoTrader EMERGENCY STOP")
   }
 
-  if (!isAuthenticated) {
+  if (!isLoggedIn) {
     return (
       <Card className="bg-gradient-to-br from-slate-900 via-blue-900/20 to-slate-900 border-blue-500/30">
         <CardContent className="pt-6">
           <div className="flex items-center gap-3 text-orange-400">
             <AlertCircle className="h-5 w-5" />
-            <p>Please authenticate with your Deriv API token to use AutoTrader</p>
+            <p>Please log in with your Deriv account to use AutoTrader</p>
           </div>
         </CardContent>
       </Card>
     )
   }
+
+  const balance = authBalance?.amount || 0
 
   return (
     <div className="space-y-4">
@@ -416,7 +414,7 @@ export function AutoTraderTab({ apiToken, isAuthenticated }: AutoTraderTabProps)
                   <div>
                     <p className="text-sm text-gray-400">Balance</p>
                     <p className="text-xl font-bold text-blue-400">
-                      {balance.toFixed(2)} {currency}
+                      {balance.toFixed(2)} {authBalance?.currency || currency}
                     </p>
                   </div>
                   <DollarSign className="h-8 w-8 text-blue-400/50" />
