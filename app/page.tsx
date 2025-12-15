@@ -36,6 +36,7 @@ import { TradeNowTab } from "@/components/tabs/trade-now-tab"
 import { ToolsInfoTab } from "@/components/tabs/tools-info-tab"
 import TradingBotSlider from "@/components/tabs/Slider"
 import { AdvancedOverUnderTab } from "@/components/tabs/advanced-over-under-tab"
+import { AutoTraderTab } from "@/components/tabs/autotrader-tab"
 
 export default function DerivAnalysisApp() {
   const [theme, setTheme] = useState<"light" | "dark">("dark")
@@ -396,6 +397,7 @@ export default function DerivAnalysisApp() {
                 "ai-analysis",
                 "autobot",
                 "automated",
+                "autotrader", // Added autotrader tab
                 "slider",
                 "trading-view",
                 "trade-now",
@@ -408,7 +410,7 @@ export default function DerivAnalysisApp() {
                   className={`flex-shrink-0 rounded-lg border border-transparent text-[10px] sm:text-xs md:text-sm px-2 sm:px-3 py-1.5 sm:py-2 whitespace-nowrap transition-all capitalize font-medium ${
                     tab === "smartauto24"
                       ? "data-[state=active]:border-yellow-500 data-[state=active]:bg-yellow-500/10 data-[state=active]:text-yellow-400 data-[state=active]:shadow-[0_2px_10px_rgba(234,179,8,0.25)]"
-                      : tab === "autobot" || tab === "automated" || tab === "slider"
+                      : tab === "autobot" || tab === "automated" || tab === "slider" || tab === "autotrader" // Added autotrader styling
                         ? "data-[state=active]:border-cyan-500 data-[state=active]:bg-cyan-500/10 data-[state=active]:text-cyan-400 data-[state=active]:shadow-[0_2px_10px_rgba(34,211,238,0.25)]"
                         : tab === "tools-info"
                           ? "data-[state=active]:border-purple-500 data-[state=active]:bg-purple-500/10 data-[state=active]:text-purple-400 data-[state=active]:shadow-[0_2px_10px_rgba(168,85,247,0.25)]"
@@ -529,6 +531,10 @@ export default function DerivAnalysisApp() {
 
           <TabsContent value="automated" className="mt-0">
             <AutomatedTab theme={theme} symbol={symbol} currentDigit={currentDigit} currentPrice={currentPrice} />
+          </TabsContent>
+
+          <TabsContent value="autotrader">
+            <AutoTraderTab apiToken={globalContext.token} isAuthenticated={globalContext.isAuthenticated} />
           </TabsContent>
 
           <TabsContent value="slider">
