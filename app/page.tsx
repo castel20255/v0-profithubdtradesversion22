@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useMemo, useCallback } from "react"
 import { useDeriv } from "@/hooks/use-deriv"
 import { useDerivAuth } from "@/hooks/use-deriv-auth"
 import { Tabs, TabsContent, TabsTrigger, TabsList } from "@/components/ui/tabs"
@@ -28,8 +28,6 @@ import { DerivAuth } from "@/components/deriv-auth"
 import { AutoBotTab } from "@/components/tabs/autobot-tab"
 import { AutomatedTab } from "@/components/tabs/automated-tab"
 import { SmartAuto24Tab } from "@/components/tabs/smartauto24-tab"
-import { useGlobalTradingContext } from "@/hooks/use-global-trading-context"
-import { verifier } from "@/lib/system-verifier"
 import { LiveTicker } from "@/components/live-ticker"
 import { TradeNowTab } from "@/components/tabs/trade-now-tab"
 import { ToolsInfoTab } from "@/components/tabs/tools-info-tab"
@@ -40,11 +38,9 @@ import { KillerTab } from "@/components/tabs/killer-tab"
 export default function DerivAnalysisApp() {
   const [theme, setTheme] = useState<"light" | "dark">("dark")
   const [isLoading, setIsLoading] = useState(true)
-  const [initError, setInitError] = useState<string | null>(null)
   const [isSliderOpen, setIsSliderOpen] = useState(false)
-  const globalContext = useGlobalTradingContext()
 
-  const { accountType, balance } = useDerivAuth()
+  const { accountType } = useDerivAuth()
 
   const {
     connectionStatus,
@@ -56,13 +52,23 @@ export default function DerivAnalysisApp() {
     symbol,
     maxTicks,
     availableSymbols,
-    connectionLogs,
     changeSymbol,
     changeMaxTicks,
     getRecentDigits,
   } = useDeriv()
 
-  const toggleTheme = () => {
+  const recentDigits = useMemo(() => getRecentDigits(20), [getRecentDigits])
+  const recent40Digits = useMemo(() => getRecentDigits(40), [getRecentDigits])
+  const recent50Digits = useMemo(() => getRecentDigits(50), [getRecentDigits])
+  const recent100Digits = useMemo(() => getRecentDigits(100), [getRecentDigits])
+
+  const activeSignals = useMemo(() => (signals || []).filter((s) => s.status !== "NEUTRAL"), [signals])
+  const powerfulSignalsCount = useMemo(
+    () => activeSignals.filter((s) => s.status === "TRADE NOW").length,
+    [activeSignals],
+  )
+
+  const toggleTheme = useCallback(() => {
     const newTheme = theme === "light" ? "dark" : "light"
     setTheme(newTheme)
     if (newTheme === "dark") {
@@ -70,59 +76,23 @@ export default function DerivAnalysisApp() {
     } else {
       document.documentElement.classList.remove("dark")
     }
-  }
-
-  const [isTrading, setIsTrading] = useState(false)
+  }, [theme])
 
   useEffect(() => {
-    try {
-      document.documentElement.classList.add("dark")
-      console.log("[v0] App initialization started")
-      verifier.markComplete("Core System")
-      console.log("[v0] App initialization completed successfully")
-    } catch (error) {
-      console.error("[v0] Initialization error:", error)
-      setInitError(error instanceof Error ? error.message : "Unknown error")
-    }
+    document.documentElement.classList.add("dark")
+    const timer = setTimeout(() => setIsLoading(false), 800)
+    return () => clearTimeout(timer)
   }, [])
-
-  const recentDigits = getRecentDigits(20)
-  const recent40Digits = getRecentDigits(40)
-  const recent50Digits = getRecentDigits(50)
-  const recent100Digits = getRecentDigits(100)
-
-  const activeSignals = (signals || []).filter((s) => s.status !== "NEUTRAL")
-  const powerfulSignalsCount = activeSignals.filter((s) => s.status === "TRADE NOW").length
-
-  if (initError) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-red-900 to-red-950">
-        <div className="text-center p-8 bg-red-800/50 rounded-xl border border-red-500 max-w-md">
-          <h2 className="text-2xl font-bold text-white mb-4">Initialization Error</h2>
-          <p className="text-red-200 mb-6">{initError}</p>
-          <button
-            onClick={() => window.location.reload()}
-            className="px-6 py-3 bg-red-600 hover:bg-red-700 text-white rounded-lg font-semibold transition-colors"
-          >
-            Reload Page
-          </button>
-        </div>
-      </div>
-    )
-  }
 
   if (isLoading) {
     return (
       <LoadingScreen
         onComplete={() => {
-          console.log("[v0] Loading screen completed, showing main app")
           setIsLoading(false)
         }}
       />
     )
   }
-
-  console.log("[v0] Main app rendering, connectionStatus:", connectionStatus)
 
   return (
     <div
@@ -372,7 +342,7 @@ export default function DerivAnalysisApp() {
                         : tab === "tools-info"
                           ? "data-[state=active]:border-purple-500 data-[state=active]:bg-purple-500/10 data-[state=active]:text-purple-400 data-[state=active]:shadow-[0_2px_10px_rgba(168,85,247,0.25)]"
                           : tab === "trade-now"
-                            ? "data-[state=active]:border-emerald-500 data-[state=active]:bg-emerald-500/10 data-[state=active]:text-emerald-400 data-[state=active]:shadow-[0_2px_10px_rgba(34,197,94,0.25)]"
+                            ? "data-[state=active]:border-emerald-500 data-[state=active]:bg-emerald-500/10 data-[state=active]:text-emerald-400 data-[state=[0_2px_10px_rgba(34,197,94,0.25)]"
                             : "data-[state=active]:border-emerald-400 data-[state=active]:bg-emerald-500/10 data-[state=active]:text-emerald-400 data-[state=active]:shadow-[0_2px_10px_rgba(34,211,238,0.25)]"
                   } data-[state=active]:bg-transparent ${theme === "dark" ? "text-gray-400 hover:text-white hover:bg-slate-800/50" : "text-gray-600 hover:text-gray-900 hover:bg-gray-100/50"}`}
                 >
@@ -451,7 +421,7 @@ export default function DerivAnalysisApp() {
           </TabsContent>
 
           <TabsContent value="trading-view" className="mt-0">
-            <TradingViewTab theme={theme} symbol={symbol} />
+            <TradingViewTab theme={theme} />
           </TabsContent>
 
           <TabsContent value="trade-now" className="mt-0">

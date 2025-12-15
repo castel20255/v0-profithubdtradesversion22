@@ -23,7 +23,7 @@ export class DerivWebSocket {
     return new Promise((resolve, reject) => {
       try {
         this.isIntentionallyClosed = false
-        const url = `wss://ws.derivws.com/websockets/v3?app_id=106629`
+        const url = `wss://ws.derivws.com/websockets/v3?app_id=${this.appId}`
         console.log("[v0] Initiating Deriv API connection:", url)
 
         this.notifyConnectionStatus("reconnecting")
@@ -37,6 +37,8 @@ export class DerivWebSocket {
           if (this.token) {
             this.authorize(this.token)
           }
+
+          this.getActiveSymbols()
 
           this.reconnectAttempts = 0
           this.reconnectDelay = 1000
@@ -75,7 +77,7 @@ export class DerivWebSocket {
             this.ws.close()
             reject(new Error("Connection timeout"))
           }
-        }, 5000)
+        }, 15000)
       } catch (error) {
         console.error("[v0] Connection failed:", error)
         this.notifyConnectionStatus("disconnected")

@@ -67,7 +67,7 @@ export function useDeriv(initialSymbol = "R_100", initialMaxTicks = 100) {
         if (newAnalysis) setAnalysis(newAnalysis)
         if (newSignals) setSignals(newSignals)
 
-        if (predictorRef.current && engineRef.current) {
+        if (predictorRef.current && engineRef.current && tickCount % 10 === 0) {
           const lastDigits = engineRef.current.getLastDigits()
           const digitCounts = new Map<number, number>()
           newAnalysis?.digitFrequencies.forEach((freq) => {
@@ -81,6 +81,7 @@ export function useDeriv(initialSymbol = "R_100", initialMaxTicks = 100) {
 
     const unsubscribeSymbols = wsRef.current.subscribe("active_symbols", (data) => {
       if (data.active_symbols) {
+        console.log("[v0] Received active symbols:", data.active_symbols.length)
         setAvailableSymbols(data.active_symbols)
       }
     })
@@ -92,8 +93,7 @@ export function useDeriv(initialSymbol = "R_100", initialMaxTicks = 100) {
     wsRef.current
       .connect()
       .then(() => {
-        console.log("[v0] WebSocket connected, fetching symbols and subscribing to ticks")
-        wsRef.current?.getActiveSymbols()
+        console.log("[v0] WebSocket connected, subscribing to ticks for:", symbol)
         wsRef.current?.subscribeTicks(symbol)
       })
       .catch((error) => {
