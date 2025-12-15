@@ -8,7 +8,7 @@ import type { Signal, AnalysisResult } from "@/lib/analysis-engine"
 
 interface SignalsTabProps {
   signals: Signal[]
-  proSignals: Signal[]
+  proSignals?: Signal[]
   analysis: AnalysisResult | null
   theme?: "light" | "dark"
 }

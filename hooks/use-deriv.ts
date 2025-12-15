@@ -24,7 +24,6 @@ export function useDeriv(initialSymbol = "R_100", initialMaxTicks = 100) {
   const [maxTicks, setMaxTicks] = useState(initialMaxTicks)
   const [availableSymbols, setAvailableSymbols] = useState<DerivSymbol[]>([])
   const [connectionLogs, setConnectionLogs] = useState<ConnectionLog[]>([])
-  const [proSignals, setProSignals] = useState<Signal[]>([])
 
   const wsRef = useRef<DerivWebSocket | null>(null)
   const engineRef = useRef<AnalysisEngine | null>(null)
@@ -64,11 +63,9 @@ export function useDeriv(initialSymbol = "R_100", initialMaxTicks = 100) {
 
         const newAnalysis = engineRef.current?.getAnalysis()
         const newSignals = engineRef.current?.generateSignals()
-        const newProSignals = engineRef.current?.generateProSignals()
 
         if (newAnalysis) setAnalysis(newAnalysis)
         if (newSignals) setSignals(newSignals)
-        if (newProSignals) setProSignals(newProSignals)
 
         if (predictorRef.current && engineRef.current) {
           const lastDigits = engineRef.current.getLastDigits()
@@ -175,7 +172,6 @@ export function useDeriv(initialSymbol = "R_100", initialMaxTicks = 100) {
     tickCount,
     analysis,
     signals: signals || [],
-    proSignals: proSignals || [],
     aiPrediction,
     symbol,
     maxTicks,

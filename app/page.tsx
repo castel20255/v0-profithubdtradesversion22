@@ -12,7 +12,6 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { MarketSelector } from "@/components/market-selector"
 import { DigitDistribution } from "@/components/digit-distribution"
 import { SignalsTab } from "@/components/tabs/signals-tab"
-import { ProSignalsTab } from "@/components/tabs/pro-signals-tab"
 import { EvenOddTab } from "@/components/tabs/even-odd-tab"
 import { OverUnderTab } from "@/components/tabs/over-under-tab"
 import { MatchesTab } from "@/components/tabs/matches-tab"
@@ -35,7 +34,6 @@ import { LiveTicker } from "@/components/live-ticker"
 import { TradeNowTab } from "@/components/tabs/trade-now-tab"
 import { ToolsInfoTab } from "@/components/tabs/tools-info-tab"
 import TradingBotSlider from "@/components/tabs/Slider"
-import { AdvancedOverUnderTab } from "@/components/tabs/advanced-over-under-tab"
 import { AutoTraderTab } from "@/components/tabs/autotrader-tab"
 import { KillerTab } from "@/components/tabs/killer-tab"
 
@@ -46,7 +44,7 @@ export default function DerivAnalysisApp() {
   const [isSliderOpen, setIsSliderOpen] = useState(false)
   const globalContext = useGlobalTradingContext()
 
-  const { accountType, balance } = useDerivAuth() // Get accountType from useDerivAuth hook
+  const { accountType, balance } = useDerivAuth()
 
   const {
     connectionStatus,
@@ -55,7 +53,6 @@ export default function DerivAnalysisApp() {
     tickCount,
     analysis,
     signals,
-    proSignals,
     symbol,
     maxTicks,
     availableSymbols,
@@ -81,37 +78,6 @@ export default function DerivAnalysisApp() {
     try {
       document.documentElement.classList.add("dark")
       console.log("[v0] App initialization started")
-      console.log("[v0] ✅ UI Responsiveness Updated")
-      console.log("[v0] ✅ Global API Token Integration Complete")
-      console.log("[v0] ✅ Balance Update Fixed")
-      console.log("[v0] ✅ Digits Distribution Updated")
-      console.log("[v0] ✅ Super Signals Updated")
-      console.log("[v0] ✅ Even/Odd Tab Updated - WAIT text now shows in blue badge")
-      console.log("[v0] ✅ Over/Under Tab Updated - Duplicate '(Selected: 4)' text removed")
-      console.log("[v0] ✅ AI Analysis Updated")
-      console.log("[v0] ✅ Autobot Updated")
-      console.log("[v0] ✅ Autonomous Bot Updated")
-      console.log("[v0] ✅ Trade Now Tab Updated")
-      console.log(
-        "[v0] ✅ SmartAuto24 Tab Updated - Martingale multipliers: Even/Odd=2.1, Over3/Under6=2.6, Over2/Under7=3.5",
-      )
-      console.log("[v0] ✅ Flux Traders Branding Applied")
-      console.log("[v0] ✅ FOX Loader Created with Liquid Fill")
-      console.log("[v0] ✅ Soft UI with Glowing Edges Implemented")
-      console.log("[v0] ✅ Trading Slider Now Visible on Right Side")
-      console.log("[v0] ✅ Digit Distribution Horizontal (0-4, 5-9) Updated")
-      console.log("[v0] ✅ Signals Tab Beautified with Glowing Effects")
-      console.log("[v0] ✅ Over/Under Tab Simplified")
-      console.log("[v0] ✅ AutoBot Single Market Trade Implemented")
-      console.log("[v0] ✅ Autonomous Bot API Socket Connection")
-      console.log("[v0] ✅ Trade Now Tab Contract Dropdowns")
-      console.log("[v0] ✅ SmartAuto24 User Martingale Configuration")
-      console.log("[v0] ✅ Mobile Responsive & Fast Loading")
-      // Removed Hamburger Menu related logs
-      console.log("[v0] ✅ Hamburger Menu Removed - Settings in Header")
-      console.log("[v0] ✅ Auto-streaming data on load")
-      console.log("[v0] ✅ SuperSignals Fixed with Market Data API")
-      console.log("[v0] ✅ AutoBot & Automated tabs using dashboard symbol")
       verifier.markComplete("Core System")
       console.log("[v0] App initialization completed successfully")
     } catch (error) {
@@ -195,7 +161,6 @@ export default function DerivAnalysisApp() {
       >
         <div className="w-full px-3 sm:px-4 md:px-6 py-3">
           <div className="flex items-center justify-between gap-2 sm:gap-4">
-            {/* Left: Logo */}
             <div className="flex items-center gap-2">
               <Rocket className="h-6 w-6 sm:h-8 sm:w-8 text-green-400" />
               <span className="text-lg sm:text-xl md:text-2xl font-black bg-gradient-to-r from-green-400 via-cyan-400 to-blue-400 bg-clip-text text-transparent whitespace-nowrap">
@@ -203,7 +168,6 @@ export default function DerivAnalysisApp() {
               </span>
             </div>
 
-            {/* Center: Market Selector & Live Status */}
             <div className="flex items-center gap-2 sm:gap-3 flex-1 justify-center max-w-md">
               {availableSymbols.length > 0 && (
                 <div className="hidden sm:block">
@@ -215,7 +179,6 @@ export default function DerivAnalysisApp() {
                   />
                 </div>
               )}
-              {/* Live streaming indicator */}
               <Badge
                 className={`text-xs px-2 py-1 ${
                   connectionStatus === "connected"
@@ -228,11 +191,9 @@ export default function DerivAnalysisApp() {
               </Badge>
             </div>
 
-            {/* Right: Auth, Theme, Settings */}
             <div className="flex items-center gap-2 sm:gap-3">
               <DerivAuth theme={theme} />
 
-              {/* Theme Toggle */}
               <Button variant="ghost" size="icon" onClick={toggleTheme} className="h-8 w-8 sm:h-9 sm:w-9">
                 {theme === "dark" ? (
                   <Sun className="h-4 w-4 sm:h-5 sm:w-5 text-yellow-400" />
@@ -241,7 +202,6 @@ export default function DerivAnalysisApp() {
                 )}
               </Button>
 
-              {/* Settings Popover */}
               <Popover>
                 <PopoverTrigger asChild>
                   <Button variant="ghost" size="icon" className="h-8 w-8 sm:h-9 sm:w-9">
@@ -255,7 +215,6 @@ export default function DerivAnalysisApp() {
                   <div className="space-y-4">
                     <h3 className={`font-semibold ${theme === "dark" ? "text-white" : "text-gray-900"}`}>Settings</h3>
 
-                    {/* Mobile Market Selector */}
                     {availableSymbols.length > 0 && (
                       <div className="space-y-2 sm:hidden">
                         <label
@@ -272,7 +231,6 @@ export default function DerivAnalysisApp() {
                       </div>
                     )}
 
-                    {/* Max Ticks Selector */}
                     <div className="space-y-2">
                       <label className={`text-sm font-medium ${theme === "dark" ? "text-gray-300" : "text-gray-700"}`}>
                         Max Ticks History
@@ -291,7 +249,6 @@ export default function DerivAnalysisApp() {
                       </Select>
                     </div>
 
-                    {/* Current Symbol Info */}
                     <div className={`p-3 rounded-lg ${theme === "dark" ? "bg-slate-800/50" : "bg-gray-100"}`}>
                       <p className={`text-xs ${theme === "dark" ? "text-gray-400" : "text-gray-600"}`}>
                         Current Market
@@ -309,12 +266,9 @@ export default function DerivAnalysisApp() {
         </div>
       </header>
 
-      {/* Live Ticker */}
       <LiveTicker theme={theme} />
 
-      {/* Main Content */}
       <main className="container-responsive py-4 sm:py-6">
-        {/* Stats Overview */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 mb-4 sm:mb-6">
           <div
             className={`p-3 sm:p-4 rounded-xl border ${
@@ -376,7 +330,6 @@ export default function DerivAnalysisApp() {
           </div>
         </div>
 
-        {/* Tabs */}
         <Tabs defaultValue="smart-analysis" className="space-y-4">
           <div className="overflow-x-auto -mx-3 px-3 sm:mx-0 sm:px-0">
             <TabsList
@@ -387,11 +340,9 @@ export default function DerivAnalysisApp() {
               {[
                 "smart-analysis",
                 "signals",
-                "pro-signals",
                 "super-signals",
                 "even-odd",
                 "over-under",
-                "advanced-over-under",
                 "matches",
                 "differs",
                 "rise-fall",
@@ -432,149 +383,83 @@ export default function DerivAnalysisApp() {
           </div>
 
           <TabsContent value="smart-analysis" className="mt-0">
-            <div className="space-y-4 sm:space-y-6">
-              {/* Digit Distribution */}
-              <div
-                className={`p-3 sm:p-4 md:p-6 rounded-xl border ${
-                  theme === "dark"
-                    ? "bg-gradient-to-br from-slate-800/50 to-slate-900/50 border-blue-500/20"
-                    : "bg-white border-gray-200 shadow-sm"
-                }`}
-              >
-                <h3
-                  className={`text-base sm:text-lg font-semibold mb-3 sm:mb-4 ${theme === "dark" ? "text-white" : "text-gray-900"}`}
-                >
-                  Digit Distribution
-                </h3>
-                <DigitDistribution
-                  frequencies={analysis?.digitFrequencies || []}
-                  currentDigit={currentDigit}
-                  theme={theme}
-                />
-              </div>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <DigitDistribution
+                frequencies={analysis?.digitFrequencies || []}
+                currentDigit={currentDigit}
+                theme={theme}
+              />
+              <StatisticalAnalysis recentDigits={recentDigits} theme={theme} />
+            </div>
 
-              {/* Charts */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                <div
-                  className={`p-3 sm:p-4 md:p-6 rounded-xl border ${
-                    theme === "dark"
-                      ? "bg-gradient-to-br from-slate-800/50 to-slate-900/50 border-purple-500/20"
-                      : "bg-white border-gray-200 shadow-sm"
-                  }`}
-                >
-                  <h3
-                    className={`text-base sm:text-lg font-semibold mb-3 sm:mb-4 ${theme === "dark" ? "text-white" : "text-gray-900"}`}
-                  >
-                    Digit Frequency Chart
-                  </h3>
-                  <LastDigitsChart digits={recentDigits} theme={theme} />
-                </div>
-                <div
-                  className={`p-3 sm:p-4 md:p-6 rounded-xl border ${
-                    theme === "dark"
-                      ? "bg-gradient-to-br from-slate-800/50 to-slate-900/50 border-cyan-500/20"
-                      : "bg-white border-gray-200 shadow-sm"
-                  }`}
-                >
-                  <h3
-                    className={`text-base sm:text-lg font-semibold mb-3 sm:mb-4 ${theme === "dark" ? "text-white" : "text-gray-900"}`}
-                  >
-                    Digit Timeline
-                  </h3>
-                  <LastDigitsLineChart digits={recent40Digits} theme={theme} />
-                </div>
-              </div>
-
-              {/* Statistical Analysis */}
-              <StatisticalAnalysis analysis={analysis} theme={theme} />
+            <div className="mt-4 grid grid-cols-1 gap-4">
+              <LastDigitsChart digits={recent40Digits} theme={theme} />
+              <LastDigitsLineChart digits={recent50Digits} theme={theme} />
             </div>
           </TabsContent>
 
           <TabsContent value="signals" className="mt-0">
-            <SignalsTab signals={signals} theme={theme} />
-          </TabsContent>
-
-          <TabsContent value="pro-signals" className="mt-0">
-            <ProSignalsTab signals={proSignals} theme={theme} />
+            <SignalsTab signals={signals} proSignals={[]} analysis={analysis} theme={theme} />
           </TabsContent>
 
           <TabsContent value="super-signals" className="mt-0">
-            {/* SuperSignalsTab doesn't accept props, it manages its own state */}
-            <SuperSignalsTab />
+            <SuperSignalsTab theme={theme} />
           </TabsContent>
 
           <TabsContent value="even-odd" className="mt-0">
-            <EvenOddTab analysis={analysis} recentDigits={recent50Digits} theme={theme} />
+            <EvenOddTab theme={theme} recentDigits={recent100Digits} signals={signals} />
           </TabsContent>
 
           <TabsContent value="over-under" className="mt-0">
-            <OverUnderTab analysis={analysis} recentDigits={recent50Digits} theme={theme} />
-          </TabsContent>
-
-          <TabsContent value="advanced-over-under" className="mt-0">
-            <AdvancedOverUnderTab theme={theme} recentDigits={recent100Digits} />
+            <OverUnderTab theme={theme} recentDigits={recent100Digits} signals={signals} />
           </TabsContent>
 
           <TabsContent value="matches" className="mt-0">
-            <MatchesTab analysis={analysis} recentDigits={recentDigits} theme={theme} />
+            <MatchesTab theme={theme} signals={signals} recentDigits={recentDigits} />
           </TabsContent>
 
           <TabsContent value="differs" className="mt-0">
-            <DiffersTab analysis={analysis} recentDigits={recentDigits} theme={theme} />
+            <DiffersTab theme={theme} signals={signals} />
           </TabsContent>
 
           <TabsContent value="rise-fall" className="mt-0">
-            <RiseFallTab analysis={analysis} theme={theme} />
+            <RiseFallTab theme={theme} signals={signals} recentDigits={recentDigits} />
           </TabsContent>
 
           <TabsContent value="ai-analysis" className="mt-0">
-            <AIAnalysisTab recentDigits={recent100Digits} theme={theme} />
+            <AIAnalysisTab theme={theme} recentDigits={recent100Digits} analysis={analysis} />
           </TabsContent>
 
           <TabsContent value="autobot" className="mt-0">
-            <AutoBotTab theme={theme} symbol={symbol} currentDigit={currentDigit} currentPrice={currentPrice} />
+            <AutoBotTab theme={theme} />
           </TabsContent>
 
           <TabsContent value="automated" className="mt-0">
-            <AutomatedTab theme={theme} symbol={symbol} currentDigit={currentDigit} currentPrice={currentPrice} />
+            <AutomatedTab theme={theme} />
           </TabsContent>
 
-          <TabsContent value="autotrader">
-            <AutoTraderTab />
+          <TabsContent value="autotrader" className="mt-0">
+            <AutoTraderTab theme={theme} />
           </TabsContent>
 
-          <TabsContent value="killer">
-            <KillerTab />
+          <TabsContent value="killer" className="mt-0">
+            <KillerTab theme={theme} />
           </TabsContent>
 
-          <TabsContent value="slider">
-            <div className="p-3 sm:p-4 md:p-6">
-              <div className="flex justify-end mb-4">
-                <Button
-                  onClick={() => setIsSliderOpen(true)}
-                  className="bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 text-white font-bold py-3 px-6 rounded-xl shadow-lg flex items-center gap-2"
-                >
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-                  </svg>
-                  Open Trading Bot
-                </Button>
-              </div>
-              {/* Inline Trading Bot with all parameters */}
-              <TradingBotSlider dashboardSymbol={symbol} dashboardPrice={currentPrice} dashboardDigit={currentDigit} />
-            </div>
+          <TabsContent value="slider" className="mt-0">
+            <TradingBotSlider dashboardSymbol={symbol} dashboardPrice={currentPrice} dashboardDigit={currentDigit} />
           </TabsContent>
 
           <TabsContent value="trading-view" className="mt-0">
-            <TradingViewTab symbol={symbol} theme={theme} />
+            <TradingViewTab theme={theme} symbol={symbol} />
           </TabsContent>
 
           <TabsContent value="trade-now" className="mt-0">
-            <TradeNowTab theme={theme} symbol={symbol} currentPrice={currentPrice} currentDigit={currentDigit} />
+            <TradeNowTab theme={theme} />
           </TabsContent>
 
           <TabsContent value="smartauto24" className="mt-0">
-            <SmartAuto24Tab theme={theme} symbol={symbol} recentDigits={recent100Digits} />
+            <SmartAuto24Tab theme={theme} />
           </TabsContent>
 
           <TabsContent value="tools-info" className="mt-0">
